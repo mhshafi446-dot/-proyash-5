@@ -28,6 +28,12 @@ One-time setup:
 3. Open the **Actions** tab and check the latest **Deploy PROYAHH-5 to GitHub Pages** run.
 4. The published address is https://mhshafi446-dot.github.io/-proyash-5/.
 
+## Administrator account setup
+
+- Requested administrator username: `ahrafi123` (reserved for the secure admin account; it is not an active login yet).
+- No administrator password is stored in this repository.
+- Create the admin login through the authentication provider after the backend is connected. Do not commit passwords, password hashes, service-role keys, or private API keys.
+
 ## Security and functionality status
 
 This repository currently contains a static frontend prototype. GitHub Pages can host the public interface, but it does not provide a private database, secure user authentication, role enforcement, or shared file storage.
