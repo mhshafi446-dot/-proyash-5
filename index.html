@@ -84,10 +84,10 @@
 <style id="proyash5-live-refresh-styles">
 .notice-inner{flex-wrap:wrap;padding:10px 0}
 .notice-live-controls{display:flex;align-items:center;gap:7px;margin-left:auto;flex-wrap:wrap}
-.notice-refresh-toggle{border:1px solid #d9dfeb;border-radius:999px;background:#f4f6fa;color:#18304e;padding:7px 10px;font:700 10px inherit;cursor:pointer;white-space:nowrap}
+.notice-refresh-toggle{border:1px solid #d9dfeb;border-radius:999px;background:#f4f6fa;color:#18304e;padding:7px 10px;font-family:inherit;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap}
 .notice-refresh-toggle[aria-pressed="false"]{background:#fff2e8;border-color:#f0d1b6;color:#8b4d21}
 .notice-refresh-label,.notice-refresh-status{font-size:9px;color:#68758a;white-space:nowrap}
-.notice-live-controls select{border:1px solid #d9dfeb;border-radius:8px;background:#fff;color:#18304e;padding:6px 8px;font:600 10px inherit}
+.notice-live-controls select{border:1px solid #d9dfeb;border-radius:8px;background:#fff;color:#18304e;padding:6px 8px;font-family:inherit;font-size:10px;font-weight:600}
 .notice-section{padding:48px 0 58px}
 .notice-section .section-head{margin-bottom:22px}
 .notice-grid{grid-template-columns:1fr}
@@ -281,24 +281,30 @@ function renderCommunityPhoto(photo,prepend=false){
  if(prepend)grid.prepend(card);else grid.append(card);
 }
 let lastCommunityPhotosSignature=null;
+let communityPhotosLoading=false;
 async function loadCommunityPhotos(){
- if(!supabaseClient)return;
- const {data,error}=await supabaseClient.from('community_photos').select('id,caption,storage_path,created_at').order('created_at',{ascending:false}).limit(100);
- if(error){console.error('Community photos could not be loaded:',error);return;}
- const photos=Array.isArray(data)?data:[];
- const signature=JSON.stringify(photos.map(photo=>({id:photo.id,caption:photo.caption,storage_path:photo.storage_path,created_at:photo.created_at})));
- if(signature===lastCommunityPhotosSignature)return;
- lastCommunityPhotosSignature=signature;
- const grid=$('#community-photo-grid');
- if(!grid)return;
- grid.replaceChildren();
- if(photos.length){
-  photos.forEach(photo=>renderCommunityPhoto(photo,false));
- }else{
-  const empty=document.createElement('div');
-  empty.className='gallery-empty';
-  empty.innerHTML='<div class="empty-icon">◎</div><strong>Community photo wall</strong><span>Be the first to share a moment with the community.</span>';
-  grid.append(empty);
+ if(!supabaseClient||communityPhotosLoading)return;
+ communityPhotosLoading=true;
+ try{
+  const {data,error}=await supabaseClient.from('community_photos').select('id,caption,storage_path,created_at').order('created_at',{ascending:false}).limit(100);
+  if(error){console.error('Community photos could not be loaded:',error);return;}
+  const photos=Array.isArray(data)?data:[];
+  const signature=JSON.stringify(photos.map(photo=>({id:photo.id,caption:photo.caption,storage_path:photo.storage_path,created_at:photo.created_at})));
+  if(signature===lastCommunityPhotosSignature)return;
+  lastCommunityPhotosSignature=signature;
+  const grid=$('#community-photo-grid');
+  if(!grid)return;
+  grid.replaceChildren();
+  if(photos.length){
+   photos.forEach(photo=>renderCommunityPhoto(photo,false));
+  }else{
+   const empty=document.createElement('div');
+   empty.className='gallery-empty';
+   empty.innerHTML='<div class="empty-icon">◎</div><strong>Community photo wall</strong><span>Be the first to share a moment with the community.</span>';
+   grid.append(empty);
+  }
+ }finally{
+  communityPhotosLoading=false;
  }
 }
 const allowedNoteExt=new Set(['pdf','jpg','jpeg','png','webp','gif','avif']);
@@ -338,29 +344,35 @@ function renderStudyNote(note,prepend=false){
  if(prepend)grid.prepend(item);else grid.append(item);
 }
 let lastStudyNotesSignature=null;
+let studyNotesLoading=false;
 async function loadStudyNotes(){
  const grid=$('#resource-list');
- if(!grid||!supabaseClient)return;
- const {data,error}=await supabaseClient.from('study_notes')
-  .select('id,title,course_code,storage_path,file_name,mime_type,file_size,created_at')
-  .order('created_at',{ascending:false}).limit(200);
- if(error){console.error('Study notes could not be loaded:',error);return;}
- const notes=Array.isArray(data)?data:[];
- const signature=JSON.stringify(notes.map(note=>({id:note.id,title:note.title,course_code:note.course_code,storage_path:note.storage_path,file_name:note.file_name,mime_type:note.mime_type,file_size:note.file_size,created_at:note.created_at})));
- if(signature===lastStudyNotesSignature)return;
- lastStudyNotesSignature=signature;
- grid.replaceChildren();
- if(notes.length){
-  notes.forEach(note=>renderStudyNote(note,false));
-  $('#note-search')?.dispatchEvent(new Event('input',{bubbles:true}));
- }else{
-  const empty=document.createElement('div');
-  empty.className='resource-empty';
-  empty.id='initial-resource-empty';
-  empty.textContent='No study notes have been shared yet. Be the first to contribute.';
-  grid.append(empty);
-  const noResults=$('#no-results');
-  if(noResults)noResults.hidden=true;
+ if(!grid||!supabaseClient||studyNotesLoading)return;
+ studyNotesLoading=true;
+ try{
+  const {data,error}=await supabaseClient.from('study_notes')
+   .select('id,title,course_code,storage_path,file_name,mime_type,file_size,created_at')
+   .order('created_at',{ascending:false}).limit(200);
+  if(error){console.error('Study notes could not be loaded:',error);return;}
+  const notes=Array.isArray(data)?data:[];
+  const signature=JSON.stringify(notes.map(note=>({id:note.id,title:note.title,course_code:note.course_code,storage_path:note.storage_path,file_name:note.file_name,mime_type:note.mime_type,file_size:note.file_size,created_at:note.created_at})));
+  if(signature===lastStudyNotesSignature)return;
+  lastStudyNotesSignature=signature;
+  grid.replaceChildren();
+  if(notes.length){
+   notes.forEach(note=>renderStudyNote(note,false));
+   $('#note-search')?.dispatchEvent(new Event('input',{bubbles:true}));
+  }else{
+   const empty=document.createElement('div');
+   empty.className='resource-empty';
+   empty.id='initial-resource-empty';
+   empty.textContent='No study notes have been shared yet. Be the first to contribute.';
+   grid.append(empty);
+   const noResults=$('#no-results');
+   if(noResults)noResults.hidden=true;
+  }
+ }finally{
+  studyNotesLoading=false;
  }
 }
 $('#note-form')?.addEventListener('submit',async e=>{
