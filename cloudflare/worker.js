@@ -89,7 +89,7 @@ async function verifyToken(token, secret) {
     const payload = JSON.parse(new TextDecoder().decode(base64UrlDecodeBytes(parts[0])));
     const now = Math.floor(Date.now() / 1000);
 
-    if (payload.sub !== ADMIN_USERNAME || !Number.isInteger(payload.exp) || payload.exp <= now) {
+    if (payload.sub !== ADMIN_USERNAME || payload.iss !== "proyash5-admin-auth" || !Number.isInteger(payload.exp) || payload.exp <= now) {
       return null;
     }
 
@@ -127,7 +127,7 @@ export default {
       });
     }
 
-    if (!env.ADMIN_PASSWORD || !env.AUTH_SIGNING_SECRET || !env.LOGIN_LIMITER) {
+    if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 20 || !env.AUTH_SIGNING_SECRET || env.AUTH_SIGNING_SECRET.length < 32 || !env.LOGIN_LIMITER) {
       return jsonResponse({ ok: false, error: "Authentication service is not fully configured." }, 503);
     }
 
@@ -151,8 +151,9 @@ export default {
         return jsonResponse({ ok: false, error: "Invalid request." }, 400);
       }
 
-      const username = typeof body.username === "string" ? body.username : "";
-      const password = typeof body.password === "string" ? body.password : "";
+      const loginData = body && typeof body === "object" ? body : {};
+      const username = typeof loginData.username === "string" ? loginData.username : "";
+      const password = typeof loginData.password === "string" ? loginData.password : "";
 
       if (
         !constantTimeEqual(username, ADMIN_USERNAME) ||
