@@ -274,12 +274,13 @@ async function deleteAdminContent(url, env) {
 const CONTENT_RETENTION_MS = 15 * 24 * 60 * 60 * 1000;
 const CLEANUP_BATCH_SIZE = 500;
 
-async function findExpiredRows(env, table, cutoff) {
+async function findExpiredRows(env, table, cutoff, filters = {}, select = "id,storage_path") {
   const query = new URLSearchParams({
-    select: "id,storage_path",
+    select,
     created_at: "lt." + cutoff,
     order: "created_at.asc",
-    limit: String(CLEANUP_BATCH_SIZE)
+    limit: String(CLEANUP_BATCH_SIZE),
+    ...filters
   });
   const response = await supabaseRequest(env, "/rest/v1/" + table + "?" + query.toString(), {
     method: "GET"
@@ -328,10 +329,22 @@ async function cleanupExpiredContent(env) {
     throw new Error("Supabase server credentials are not configured for scheduled cleanup.");
   }
   const cutoff = new Date(Date.now() - CONTENT_RETENTION_MS).toISOString();
-  const summary = { cutoff, adminContent: 0, communityPhotos: 0 };
+  const summary = {
+    cutoff,
+    adminVideos: 0,
+    adminNotices: 0,
+    studyNotes: 0
+  };
 
-  // Administrator photos, YouTube entries and notices all expire after 15 days.
-  const adminRows = await findExpiredRows(env, "admin_content", cutoff);
+  // Only administrator video entries and notices expire. Admin-curated photos
+  // are deliberately excluded from this query and are never touched by cleanup.
+  const adminRows = await findExpiredRows(
+    env,
+    "admin_content",
+    cutoff,
+    { kind: "in.(video,notice)" },
+    "id,storage_path,kind"
+  );
   const adminFilesOk = await removeExpiredFiles(
     env,
     "admin-media",
@@ -340,17 +353,24 @@ async function cleanupExpiredContent(env) {
   const adminRowsToDelete = adminFilesOk
     ? adminRows
     : adminRows.filter((row) => !row.storage_path);
-  summary.adminContent = await deleteRowsById(env, "admin_content", adminRowsToDelete);
-
-  // Community gallery photos are also removed from Storage, not just hidden in the gallery.
-  const communityRows = await findExpiredRows(env, "community_photos", cutoff);
-  const communityFilesOk = await removeExpiredFiles(env, "community-photos", communityRows);
-  if (communityFilesOk) {
-    summary.communityPhotos = await deleteRowsById(env, "community_photos", communityRows);
+  const deletedAdminRows = await deleteRowsById(env, "admin_content", adminRowsToDelete);
+  summary.adminVideos = adminRowsToDelete.filter((row) => row.kind === "video").length;
+  summary.adminNotices = adminRowsToDelete.filter((row) => row.kind === "notice").length;
+  if (deletedAdminRows !== adminRowsToDelete.length) {
+    summary.adminVideos = 0;
+    summary.adminNotices = 0;
   }
 
-  // Study Notes/PDFs are intentionally retained; this 15-day rule is for photos,
-  // administrator video links and notices, not the study library.
+  // Public Study Notes expire after 15 days. Remove their Storage objects first;
+  // if Storage deletion fails, retain the database rows so the files remain linked.
+  const studyRows = await findExpiredRows(env, "study_notes", cutoff);
+  const studyFilesOk = await removeExpiredFiles(env, "study-notes", studyRows);
+  if (studyFilesOk) {
+    summary.studyNotes = await deleteRowsById(env, "study_notes", studyRows);
+  }
+
+  // Community photos and admin-curated photos are intentionally retained.
+  // Course PDFs and other permanent course materials are outside this cleanup.
   return summary;
 }
 
