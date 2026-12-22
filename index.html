@@ -38,6 +38,12 @@
 .community-photo-card img{width:100%;height:145px;object-fit:cover;display:block}
 .community-photo-card .photo-caption{padding:10px 11px;font-size:11px;font-weight:750;color:var(--navy);overflow-wrap:anywhere}
 .community-photo-card .photo-meta{padding:0 11px 10px;font-size:9px;color:#8993a0}
+.community-photo-card img{cursor:zoom-in;transition:filter .2s ease}
+.community-photo-card img:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.photo-lightbox{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:clamp(12px,3vw,32px);background:rgba(3,10,22,.94);backdrop-filter:blur(8px)}
+.photo-lightbox-image{display:block;max-width:96vw;max-height:calc(100vh - 48px);width:auto;height:auto;object-fit:contain;border-radius:10px;box-shadow:0 25px 90px #0009}
+.photo-lightbox-close{position:absolute;top:14px;right:16px;width:44px;height:44px;border:1px solid #ffffff66;border-radius:50%;background:#14233c;color:#fff;font-size:30px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.photo-lightbox-close:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .community-upload{margin-top:20px;padding:23px}
 .upload-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:17px}
 .upload-heading p{margin:7px 0 0;color:var(--muted);font-size:11px}
@@ -188,6 +194,37 @@ const toast=(msg)=>{const t=$('#toast');if(!t)return;t.textContent=msg;t.classLi
 const supabaseClient=window.supabase?.createClient
  ?window.supabase.createClient('https://qajohtuqmhusbthrxexy.supabase.co','sb_publishable_jUEoQbhgNJa6qg7ORPMjRg_B8B_PaEq')
  :null;
+function openCommunityPhoto(url,alt='Community photo'){
+ document.querySelector('.photo-lightbox')?.remove();
+ const overlay=document.createElement('div');
+ overlay.className='photo-lightbox';
+ overlay.setAttribute('role','dialog');
+ overlay.setAttribute('aria-modal','true');
+ overlay.setAttribute('aria-label','Full-size community photo');
+ const close=document.createElement('button');
+ close.className='photo-lightbox-close';
+ close.type='button';
+ close.setAttribute('aria-label','Close full-size photo');
+ close.textContent='×';
+ const fullImage=document.createElement('img');
+ fullImage.className='photo-lightbox-image';
+ fullImage.src=url;
+ fullImage.alt=alt;
+ const previousOverflow=document.body.style.overflow;
+ document.body.style.overflow='hidden';
+ const closeLightbox=()=>{
+  overlay.remove();
+  document.body.style.overflow=previousOverflow;
+  document.removeEventListener('keydown',handleKeydown);
+ };
+ const handleKeydown=event=>{if(event.key==='Escape')closeLightbox();};
+ close.addEventListener('click',closeLightbox);
+ overlay.addEventListener('click',event=>{if(event.target===overlay)closeLightbox();});
+ document.addEventListener('keydown',handleKeydown);
+ overlay.append(close,fullImage);
+ document.body.append(overlay);
+ close.focus();
+}
 function renderCommunityPhoto(photo,prepend=false){
  const grid=$('#community-photo-grid');
  if(!grid||!supabaseClient)return;
@@ -200,6 +237,16 @@ function renderCommunityPhoto(photo,prepend=false){
  img.alt=photo.caption||'Community photo';
  img.loading='lazy';
  img.decoding='async';
+ img.tabIndex=0;
+ img.setAttribute('role','button');
+ img.setAttribute('aria-label','Open full-size photo: '+(photo.caption||'Community photo'));
+ img.addEventListener('click',()=>openCommunityPhoto(publicUrl,img.alt));
+ img.addEventListener('keydown',event=>{
+  if(event.key==='Enter'||event.key===' '){
+   event.preventDefault();
+   openCommunityPhoto(publicUrl,img.alt);
+  }
+ });
  const label=document.createElement('div');
  label.className='photo-caption';
  label.textContent=photo.caption||'Community photo';
