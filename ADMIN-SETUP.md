@@ -92,20 +92,23 @@ The admin session lasts four hours in the current browser tab and is not stored 
 
 ## 8. Automatic 15-day content cleanup
 
-The Cloudflare Worker also runs an automatic cleanup every hour. It checks the database for items at least **15 days old** and removes both the database records and uploaded image files.
+The Cloudflare Worker runs an automatic cleanup every hour. It checks the content creation date and permanently removes eligible content once it is at least **15 days old**. The next hourly run normally removes it within one additional hour.
 
-The retention rule covers:
+The retention rule covers only:
 
-- Administrator-published photos in the `admin-media` bucket.
-- Community gallery photos in the `community-photos` bucket.
-- Administrator-published YouTube video entries and official notices in `admin_content`.
+- Public Study Notes and their files in the `study-notes` Storage bucket.
+- Administrator-published YouTube video entries in `admin_content`. This removes the entry from PROYASH-5; it does not delete the original YouTube video.
+- Official notices in `admin_content`.
 
-The cleanup runs hourly, so content is removed at the first scheduled run after it reaches 15 days old (normally within one additional hour). For uploaded photos, the file is deleted from Supabase Storage as well as the gallery record. The photo cache lifetime is limited to five minutes to reduce the chance of an old cached image remaining viewable after deletion.
+The following are deliberately excluded and are not selected by the cleanup query:
 
-**Study Notes and PDFs are not included** in this retention rule, so course materials are not automatically removed. Deleting a YouTube entry removes it from PROYASH-5 only; it does not delete the original video from YouTube.
+- Community Photos and files in the `community-photos` bucket.
+- Admin-curated photos and files in the `admin-media` bucket.
+- Permanent Course PDFs and other separately stored course materials.
 
-No extra GitHub secret or SQL command is needed for the scheduled cleanup. After updating the repository, open **Actions → Deploy PROYASH-5 Admin Authentication → Run workflow** once to deploy the Worker with its hourly schedule. You can verify the Worker deployment from the workflow's successful run.
+For Study Notes, the Worker removes the Storage object first and deletes the database record only if the file deletion succeeds. This avoids leaving orphaned files or broken records when Storage reports an error.
 
+No extra GitHub secret or SQL command is needed for the scheduled cleanup. After updating the repository, open **Actions → Deploy PROYASH-5 Admin Authentication → Run workflow** once to deploy the revised Worker with its hourly schedule. You can verify the Worker deployment from the workflow's successful run.
 ## Important security notes
 
 - Never put SUPABASE_SECRET_KEY, ADMIN_PASSWORD, AUTH_SIGNING_SECRET or CLOUDFLARE_API_TOKEN in browser code or GitHub source files.
