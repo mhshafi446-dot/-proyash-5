@@ -24,12 +24,15 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           AUTH_SIGNING_SECRET: ${{ secrets.AUTH_SIGNING_SECRET }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing CLOUDFLARE_API_TOKEN repository secret."; exit 1; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing CLOUDFLARE_ACCOUNT_ID repository secret."; exit 1; }
           test "${#ADMIN_PASSWORD}" -ge 20 || { echo "ADMIN_PASSWORD must be at least 20 characters."; exit 1; }
           test "${#AUTH_SIGNING_SECRET}" -ge 32 || { echo "AUTH_SIGNING_SECRET must be at least 32 characters."; exit 1; }
+          test -n "$SUPABASE_SECRET_KEY" || { echo "Missing SUPABASE_SECRET_KEY repository secret."; exit 1; }
           npx --yes wrangler@4 deploy --config cloudflare/wrangler.toml
           printf '%s' "$ADMIN_PASSWORD" | npx --yes wrangler@4 secret put ADMIN_PASSWORD --config cloudflare/wrangler.toml
           printf '%s' "$AUTH_SIGNING_SECRET" | npx --yes wrangler@4 secret put AUTH_SIGNING_SECRET --config cloudflare/wrangler.toml
+          printf '%s' "$SUPABASE_SECRET_KEY" | npx --yes wrangler@4 secret put SUPABASE_SECRET_KEY --config cloudflare/wrangler.toml
