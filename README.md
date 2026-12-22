@@ -39,8 +39,9 @@ One-time setup:
 
 GitHub Pages hosts the public static interface. It does not provide a private database, secure server-side role enforcement, or shared file storage by itself.
 
-- Administrator sign-in is handled by the separate Cloudflare Worker after setup is completed.
-- The password is entered as a GitHub Actions repository secret and uploaded to Cloudflare as a Worker runtime secret by the deployment workflow. It is never embedded in public website code.
-- Study-note and community-photo uploads in the current prototype are browser-local previews. They do not become visible to other visitors.
-- Admin-curated photos, videos, official notices, and community publishing still need protected server-side endpoints and shared storage before those actions can be securely enabled.
-- Do not treat client-side buttons, hidden sections, or JavaScript checks as access control. Every future publishing or upload endpoint must verify the signed admin session on the server.
+- Administrator sign-in and protected publishing are handled by the Cloudflare Worker after setup is completed.
+- The Admin publishing dashboard supports official photo uploads, YouTube video links, official notices, and deletion of published items.
+- The Worker uses a Supabase secret key stored only as a Cloudflare Worker secret; it is never embedded in public website code.
+- Community Photos and Study Notes remain separate public contribution features backed by Supabase.
+- Follow [ADMIN-SETUP.md](ADMIN-SETUP.md) to create the admin-content table and bucket, add the required GitHub Actions secrets, deploy the Worker and connect its URL.
+- Do not treat client-side buttons, hidden sections, or JavaScript checks as access control. Every publishing endpoint verifies the signed admin session on the server.
