@@ -167,7 +167,15 @@
       console.warn("Admin-published content could not be loaded:", error);
     }
   }
+  let lastPublicContentSignature = null;
   function renderPublicContent(items) {
+    const signature = JSON.stringify(items.map(item => ({
+      id: item.id, kind: item.kind, title: item.title,
+      description: item.description, storage_path: item.storage_path,
+      video_url: item.video_url, created_at: item.created_at
+    })));
+    if (signature === lastPublicContentSignature) return;
+    lastPublicContentSignature = signature;
     const photos = items.filter(item => item.kind === "photo");
     const videos = items.filter(item => item.kind === "video");
     const notices = items.filter(item => item.kind === "notice");
@@ -347,6 +355,7 @@
   backdrop.addEventListener("click", event => { if (event.target === backdrop) closePanel(); });
   openButton.addEventListener("click", showPanel);
 
+  window.addEventListener("proyash5:refresh-public-content", loadPublicContent);
   window.addEventListener("proyash5:admin-login", showPanel);
   window.addEventListener("proyash5:admin-logout", () => {
     backdrop.hidden = true;
