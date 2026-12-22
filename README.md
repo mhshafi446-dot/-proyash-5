@@ -41,6 +41,7 @@ GitHub Pages hosts the public static interface. It does not provide a private da
 
 - Administrator sign-in and protected publishing are handled by the Cloudflare Worker after setup is completed.
 - The Admin publishing dashboard supports official photo uploads, YouTube video links, official notices, and deletion of published items.
+- A Cloudflare scheduled Worker automatically removes administrator content and community gallery photos after 15 days; Study Notes/PDFs are retained.
 - The Worker uses a Supabase secret key stored only as a Cloudflare Worker secret; it is never embedded in public website code.
 - Community Photos and Study Notes remain separate public contribution features backed by Supabase.
 - Follow [ADMIN-SETUP.md](ADMIN-SETUP.md) to create the admin-content table and bucket, add the required GitHub Actions secrets, deploy the Worker and connect its URL.
