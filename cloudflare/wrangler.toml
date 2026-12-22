@@ -1,0 +1,12 @@
+name = "proyash5-admin-auth"
+main = "worker.js"
+compatibility_date = "2026-12-22"
+workers_dev = true
+
+[[ratelimits]]
+name = "LOGIN_LIMITER"
+namespace_id = "2026122201"
+
+[ratelimits.simple]
+limit = 5
+period = 60
