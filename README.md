@@ -30,17 +30,17 @@ One-time setup:
 
 ## Administrator account setup
 
-- Requested administrator username: `ahrafi123` (reserved for the secure admin account; it is not an active login yet).
-- No administrator password is stored in this repository.
-- Create the admin login through the authentication provider after the backend is connected. Do not commit passwords, password hashes, service-role keys, or private API keys.
+- Administrator username: `ahrafi123`.
+- The existing login dialog is connected to `admin-auth.js`.
+- Follow [ADMIN-SETUP.md](ADMIN-SETUP.md) to add GitHub Actions secrets and deploy the Cloudflare authentication Worker.
+- Never commit the administrator password, signing secret, Cloudflare API token, password hashes, or private API keys.
 
 ## Security and functionality status
 
-This repository currently contains a static frontend prototype. GitHub Pages can host the public interface, but it does not provide a private database, secure user authentication, role enforcement, or shared file storage.
+GitHub Pages hosts the public static interface. It does not provide a private database, secure server-side role enforcement, or shared file storage by itself.
 
+- Administrator sign-in is handled by the separate Cloudflare Worker after setup is completed.
+- The password is entered as a GitHub Actions repository secret and uploaded to Cloudflare as a Worker runtime secret by the deployment workflow. It is never embedded in public website code.
 - Study-note and community-photo uploads in the current prototype are browser-local previews. They do not become visible to other visitors.
-- Admin-curated photos, videos and official notices need a protected backend before administrative publishing can be enforced.
-- Do not put administrator passwords, private API keys, or service-role keys in `index.html`, repository files, or the deployed static website.
-- The requested admin username can be reserved for the administrator account, but its password must be created and stored through the authentication provider, not hardcoded into this public repository.
-
-Connect a backend such as Supabase with Row Level Security and protected storage policies before enabling real community uploads or administrator publishing.
+- Admin-curated photos, videos, official notices, and community publishing still need protected server-side endpoints and shared storage before those actions can be securely enabled.
+- Do not treat client-side buttons, hidden sections, or JavaScript checks as access control. Every future publishing or upload endpoint must verify the signed admin session on the server.
