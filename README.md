@@ -1,28 +1,40 @@
-# PROYASH-5 — Social Work
+# PROYAHH-5 — Social Work
 
-Public-facing website prototype for the PROYAHH-5 Social Work learning community.
+Public-facing website for the PROYAHH-5 Social Work learning community.
 
-## Included in this release
+## Website
+
+- Repository: https://github.com/mhshafi446-dot/-proyash-5
+- GitHub Pages URL: https://mhshafi446-dot.github.io/-proyash-5/
+
+## Included
 
 - Branded homepage with the supplied PROYAHH-5 emblem
 - Social Work course catalogue (BSW 101–108)
 - Administrator profile for Ahmod Hasan Rafi
-- Study-note and community-photo submission interfaces
-- Separate administrator-curated photo area
-- Administrator-only video and notice interfaces
+- Public study-note contribution interface
+- Separate admin-curated and community photo galleries
+- Administrator-only video and notice sections
 - 24-hour Bangladesh clock
 - Responsive layout and theme toggle
 
-## Important deployment note
+## GitHub Pages deployment
 
-This release is a static frontend prototype. GitHub Pages can host the public website, but it does not provide a database, user authentication, secure admin roles, or shared file storage. Submissions made in this prototype are browser-local and are not shared with other visitors. Connect a backend (for example, Supabase with database and storage policies) before treating public uploads, admin-only publishing, or role permissions as production-secure.
+The workflow at `.github/workflows/deploy.yml` deploys the root of this repository to GitHub Pages whenever a commit is pushed to `main`, and supports manual runs from the Actions tab.
 
-## Deploy with GitHub Pages
+One-time setup:
+1. Open **Settings → Pages**.
+2. Under **Build and deployment → Source**, select **GitHub Actions**.
+3. Open the **Actions** tab and check the latest **Deploy PROYAHH-5 to GitHub Pages** run.
+4. The published address is https://mhshafi446-dot.github.io/-proyash-5/.
 
-1. Create a **public** GitHub repository named `proyahh-5` under the intended GitHub account.
-2. Upload the contents of this folder to the repository's `main` branch. Keep `index.html` at the repository root.
-3. Open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
-4. The included workflow deploys the site after pushes to `main` and can also be run manually from the Actions tab.
-5. The project site URL will be `https://<github-username>.github.io/proyahh-5/`.
+## Security and functionality status
 
-GitHub Pages publication is public. Check all displayed contact details and photos before publishing.
+This repository currently contains a static frontend prototype. GitHub Pages can host the public interface, but it does not provide a private database, secure user authentication, role enforcement, or shared file storage.
+
+- Study-note and community-photo uploads in the current prototype are browser-local previews. They do not become visible to other visitors.
+- Admin-curated photos, videos and official notices need a protected backend before administrative publishing can be enforced.
+- Do not put administrator passwords, private API keys, or service-role keys in `index.html`, repository files, or the deployed static website.
+- The requested admin username can be reserved for the administrator account, but its password must be created and stored through the authentication provider, not hardcoded into this public repository.
+
+Connect a backend such as Supabase with Row Level Security and protected storage policies before enabling real community uploads or administrator publishing.
