@@ -3,7 +3,7 @@
 
   // After deploying the Worker, replace this with the exact workers.dev URL
   // printed in the GitHub Actions deployment log.
-  const AUTH_API_URL = "https://REPLACE-WITH-YOUR-WORKER-URL";
+  const AUTH_API_URL = "https://proyash5-admin-auth.mhshafi96.workers.dev";
   const ADMIN_USERNAME = "ahrafi123";
 
   let accessToken = null;
