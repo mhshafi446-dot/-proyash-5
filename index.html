@@ -144,7 +144,7 @@
 <div class="field"><label for="photo-file">Choose a photo</label><input accept=".jpg,.jpeg,.png,.webp,.gif,.avif,image/jpeg,image/png,image/webp,image/gif,image/avif" id="photo-file" required="" type="file"/></div>
 <button class="btn btn-dark" type="submit">Publish community photo ↗</button>
 </div>
-<div class="upload-note">Accepted formats: JPG, JPEG, PNG, WEBP, GIF and AVIF. The preview adds the image locally in this browser; a connected backend is required for everyone to see it online.</div>
+<div class="upload-note">Accepted formats: JPG, JPEG, PNG, WEBP, GIF and AVIF. Photos are saved to shared cloud storage and appear for everyone.</div>
 </form>
 </div>
 </section>
@@ -176,6 +176,7 @@
 
 <div class="modal-backdrop" id="admin-login-modal"><div aria-labelledby="admin-login-title" aria-modal="true" class="modal" role="dialog"><div class="kicker">Restricted area</div><h3 id="admin-login-title">Administrator access</h3><p>Sign in to manage official notices, videos, curated photographs and site content.</p><form id="admin-login-form"><div class="field"><label for="admin-login-username">Username</label><input id="admin-login-username" name="username" autocomplete="username" value="ahrafi123" readonly/></div><div class="field"><label for="admin-login-password">Password</label><input id="admin-login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter administrator password" required/></div><div class="admin-login-note">Secure administrator authentication is not connected yet. This public website must verify credentials through a protected authentication service; no password is stored in this page.</div><div class="modal-actions"><button class="btn btn-ghost" id="admin-login-close" type="button">Close</button><button class="btn btn-dark" type="submit">Sign in</button></div></form></div></div>
 <div aria-live="polite" class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>const $ = s => document.querySelector(s);
 function updateClock(){const now=new Date();const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});const t=fmt.format(now);const top=$('#top-clock');const hero=$('#hero-clock');if(top)top.textContent=t;if(hero)hero.textContent=t;}
 updateClock();setInterval(updateClock,1000);
@@ -184,6 +185,37 @@ $('#menu-toggle')?.addEventListener('click',()=>$('#navlinks')?.classList.toggle
 document.querySelectorAll('#navlinks a').forEach(a=>a.addEventListener('click',()=>$('#navlinks')?.classList.remove('open')));
 $('#theme-toggle')?.addEventListener('click',()=>{document.body.classList.toggle('dark');const on=document.body.classList.contains('dark');$('#theme-toggle').textContent=on?'☼':'◐';});
 const toast=(msg)=>{const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),3300)};
+const supabaseClient=window.supabase?.createClient
+ ?window.supabase.createClient('https://qajohtuqmhusbthrxexy.supabase.co','sb_publishable_jUEoQbhgNJa6qg7ORPMjRg_B8B_PaEq')
+ :null;
+function renderCommunityPhoto(photo,prepend=false){
+ const grid=$('#community-photo-grid');
+ if(!grid||!supabaseClient)return;
+ grid.querySelector('.gallery-empty')?.remove();
+ const publicUrl=supabaseClient.storage.from('community-photos').getPublicUrl(photo.storage_path).data.publicUrl;
+ const card=document.createElement('article');
+ card.className='community-photo-card';
+ const img=document.createElement('img');
+ img.src=publicUrl;
+ img.alt=photo.caption||'Community photo';
+ img.loading='lazy';
+ img.decoding='async';
+ const label=document.createElement('div');
+ label.className='photo-caption';
+ label.textContent=photo.caption||'Community photo';
+ const meta=document.createElement('div');
+ meta.className='photo-meta';
+ const date=photo.created_at?new Date(photo.created_at).toLocaleDateString('en-GB',{timeZone:'Asia/Dhaka'}):'';
+ meta.textContent='Community photo'+(date?' · '+date:'');
+ card.append(img,label,meta);
+ if(prepend)grid.prepend(card);else grid.append(card);
+}
+async function loadCommunityPhotos(){
+ if(!supabaseClient){toast('Could not initialize the photo service. Refresh and try again.');return;}
+ const {data,error}=await supabaseClient.from('community_photos').select('id,caption,storage_path,created_at').order('created_at',{ascending:false}).limit(100);
+ if(error){console.error('Community photos could not be loaded:',error);toast('Could not load community photos. Please check the Supabase setup.');return;}
+ if(Array.isArray(data))data.forEach(photo=>renderCommunityPhoto(photo,false));
+}
 const allowedNoteExt=new Set(['pdf','jpg','jpeg','png','webp','gif','avif']);
 const allowedImageExt=new Set(['jpg','jpeg','png','webp','gif','avif']);
 const fileExt=file=>(file.name.split('.').pop()||'FILE').toLowerCase();
@@ -197,11 +229,39 @@ $('#note-form')?.addEventListener('submit',e=>{
  $('#resource-list').prepend(item);$('#initial-resource-empty')?.remove();$('#no-results').hidden=true;$('#note-form').reset();toast('Note added to this browser preview. Live public sharing requires the backend.');
 });
 $('#note-search')?.addEventListener('input',e=>{const q=e.target.value.toLowerCase();let visible=0;document.querySelectorAll('#resource-list .resource-item').forEach(el=>{const show=el.textContent.toLowerCase().includes(q);el.style.display=show?'flex':'none';if(show)visible++;});const no=$('#no-results');if(no)no.hidden=visible!==0;});
-$('#photo-form')?.addEventListener('submit',e=>{
- e.preventDefault();const file=$('#photo-file').files[0];const caption=$('#photo-title').value.trim();if(!file||!caption)return;const ext=fileExt(file);
- if(!allowedImageExt.has(ext)){toast('Please choose JPG, JPEG, PNG, WEBP, GIF or AVIF.');return;}if(file.size>12*1024*1024){toast('Please choose a photo under 12 MB for this demo.');return;}
- const reader=new FileReader();reader.onload=()=>{const grid=$('#community-photo-grid');grid.querySelector('.gallery-empty')?.remove();const card=document.createElement('article');card.className='community-photo-card';const img=document.createElement('img');img.src=reader.result;img.alt=caption;const label=document.createElement('div');label.className='photo-caption';label.textContent=caption;const meta=document.createElement('div');meta.className='photo-meta';meta.textContent='Community photo · '+ext.toUpperCase();card.append(img,label,meta);grid.prepend(card);$('#photo-form').reset();toast('Photo added to the Community Photos preview. Live public sharing requires the backend.');};reader.readAsDataURL(file);
+$('#photo-form')?.addEventListener('submit', async e=>{
+ e.preventDefault();
+ const form=e.currentTarget;
+ const file=$('#photo-file')?.files?.[0];
+ const caption=$('#photo-title')?.value.trim();
+ if(!file||!caption)return;
+ const ext=fileExt(file);
+ if(!allowedImageExt.has(ext)){toast('Please choose JPG, JPEG, PNG, WEBP, GIF or AVIF.');return;}
+ if(file.size>12*1024*1024){toast('Please choose a photo under 12 MB.');return;}
+ if(!supabaseClient){toast('Photo storage is not available. Please refresh the page and try again.');return;}
+ const button=form.querySelector('button[type="submit"]');
+ const originalButtonText=button?.textContent||'Publish community photo ↗';
+ if(button){button.disabled=true;button.textContent='Uploading…';}
+ try{
+  const mimeByExt={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',avif:'image/avif'};
+  const contentType=file.type||mimeByExt[ext];
+  const uniqueName=window.crypto?.randomUUID?.()||(`${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  const storagePath='community/'+uniqueName+'.'+ext;
+  const {error:uploadError}=await supabaseClient.storage.from('community-photos').upload(storagePath,file,{cacheControl:'3600',upsert:false,contentType});
+  if(uploadError)throw uploadError;
+  const {data,error:insertError}=await supabaseClient.from('community_photos').insert({caption,storage_path:storagePath}).select('id,caption,storage_path,created_at').single();
+  if(insertError)throw insertError;
+  renderCommunityPhoto(data,true);
+  form.reset();
+  toast('Photo published and saved for everyone to view.');
+ }catch(error){
+  console.error('Community photo upload failed:',error);
+  toast(error?.message?'Photo upload failed: '+error.message:'Photo upload failed. Please try again.');
+ }finally{
+  if(button){button.disabled=false;button.textContent=originalButtonText;}
+ }
 });
+loadCommunityPhotos();
 function showModal(title,copy){$('#modal-title').textContent=title;$('#modal-copy').textContent=copy;$('#modal').classList.add('open');}
 $('#modal-close')?.addEventListener('click',()=>$('#modal').classList.remove('open'));
 $('#modal')?.addEventListener('click',e=>{if(e.target===$('#modal'))$('#modal').classList.remove('open')});
