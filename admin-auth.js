@@ -41,7 +41,7 @@
   const panelText = document.createElement("p");
   panelText.textContent =
     "Signed in as " + ADMIN_USERNAME +
-    ". This browser-tab session expires in four hours. The protected publishing and upload tools still need their server-side endpoints and shared storage connected.";
+    ". The publishing dashboard is now available. This browser-tab session expires in four hours.";
 
   const actions = document.createElement("div");
   actions.className = "modal-actions";
@@ -96,6 +96,17 @@
       } catch {
         return false;
       }
+    },
+    async publicRequest(path, options = {}) {
+      return fetch(AUTH_API_URL + path, { ...options, mode: "cors", credentials: "omit" });
+    },
+    async request(path, options = {}) {
+      if (!(await window.PROYAHH5Admin.verify())) {
+        throw new Error("Your administrator session has expired. Please sign in again.");
+      }
+      const headers = new Headers(options.headers || {});
+      headers.set("Authorization", "Bearer " + accessToken);
+      return fetch(AUTH_API_URL + path, { ...options, headers, mode: "cors", credentials: "omit" });
     },
     signOut: () => clearSession(true)
   });
