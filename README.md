@@ -1,4 +1,4 @@
-# PROYAHH-5 — Social Work
+# PROYADH-5 — Social Work
 
 Public-facing website prototype for the PROYAHH-5 Social Work learning community.
 
