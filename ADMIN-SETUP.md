@@ -90,6 +90,22 @@ The deployment workflow is manual by design. It will fail until all five secrets
 
 The admin session lasts four hours in the current browser tab and is not stored in localStorage.
 
+## 8. Automatic 15-day content cleanup
+
+The Cloudflare Worker also runs an automatic cleanup every hour. It checks the database for items at least **15 days old** and removes both the database records and uploaded image files.
+
+The retention rule covers:
+
+- Administrator-published photos in the `admin-media` bucket.
+- Community gallery photos in the `community-photos` bucket.
+- Administrator-published YouTube video entries and official notices in `admin_content`.
+
+The cleanup runs hourly, so content is removed at the first scheduled run after it reaches 15 days old (normally within one additional hour). For uploaded photos, the file is deleted from Supabase Storage as well as the gallery record. The photo cache lifetime is limited to five minutes to reduce the chance of an old cached image remaining viewable after deletion.
+
+**Study Notes and PDFs are not included** in this retention rule, so course materials are not automatically removed. Deleting a YouTube entry removes it from PROYASH-5 only; it does not delete the original video from YouTube.
+
+No extra GitHub secret or SQL command is needed for the scheduled cleanup. After updating the repository, open **Actions → Deploy PROYASH-5 Admin Authentication → Run workflow** once to deploy the Worker with its hourly schedule. You can verify the Worker deployment from the workflow's successful run.
+
 ## Important security notes
 
 - Never put SUPABASE_SECRET_KEY, ADMIN_PASSWORD, AUTH_SIGNING_SECRET or CLOUDFLARE_API_TOKEN in browser code or GitHub source files.
