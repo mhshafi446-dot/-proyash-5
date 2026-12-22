@@ -70,7 +70,7 @@ After all five secrets are saved:
 3. Click **Run workflow**, keep branch **main**, and run it.
 4. Open the completed run and find the **workers.dev** URL printed by the deployment step. It should look like https://proyash5-admin-auth.your-account-subdomain.workers.dev.
 
-The deployment workflow is manual by design. It will fail until all five secrets have been added.
+For the first deployment, run this workflow manually after all five secrets are saved. Future changes under `cloudflare/` or to the deployment workflow trigger an automatic Worker deployment. The workflow will fail until all five secrets have been added.
 
 ## 6. Connect the website to the Worker
 
