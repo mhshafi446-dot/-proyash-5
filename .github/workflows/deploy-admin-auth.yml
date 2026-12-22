@@ -1,6 +1,11 @@
 name: Deploy PROYAHH-5 Admin Authentication
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "cloudflare/**"
+      - ".github/workflows/deploy-admin-auth.yml"
   workflow_dispatch:
 
 permissions:
