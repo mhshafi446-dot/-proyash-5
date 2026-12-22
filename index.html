@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="#0b1832" name="theme-color"/>
+<meta content="#10243d" name="theme-color"/>
 <title>PROYAHH-5 — Social Work</title>
 <meta content="PROYAHH-5 is an open Social Work learning community for BSW course resources, shared notes, photos, videos and official notices." name="description"/>
 <style>
@@ -77,6 +77,65 @@
  .logo-orbit{width:min(300px,90%);top:40%}
  .logo-card{width:min(235px,77%)}
  .float-clock{min-width:148px;padding:9px 14px}
+}
+
+/* Refined PROYASH-5 colour system and mobile-first touch layout */
+:root{
+ --ink:#17283d;--muted:#68798b;--paper:#f5f6f4;--white:#fff;
+ --navy:#10243d;--navy2:#1a3857;--blue:#3b7187;--blue2:#e5eff2;
+ --gold:#c8a96f;--gold2:#ead9b5;--line:#e1e7e7;--soft:#edf2f0;
+ --green:#4e7968;--shadow:0 16px 44px rgba(16,36,61,.085);--radius:20px
+}
+.dark{
+ --paper:#101c2b;--white:#19283b;--ink:#edf3f7;--muted:#a8b7c6;
+ --navy:#eaf1f6;--navy2:#cbd9e5;--blue:#8bb9c9;--blue2:#21394b;
+ --gold:#d4b77e;--gold2:#e7d4aa;--line:#2b3d51;--soft:#1b2c40;
+ --green:#8ab59e;--shadow:0 18px 48px rgba(0,0,0,.24)
+}
+@media(max-width:760px){
+ .shell{width:calc(100% - 24px)}
+ .topline .shell{padding:8px 0;flex-wrap:wrap}
+ .nav{gap:8px;min-height:68px}
+ .menu-btn,.icon-btn{width:44px;height:44px}
+ .navlinks{gap:5px;max-height:calc(100dvh - 76px);overflow-y:auto;border-radius:0 0 16px 16px}
+ .navlinks a{display:flex;align-items:center;width:100%;min-height:44px;padding:7px 0;font-size:14px}
+ .hero-grid{padding:42px 0 38px;gap:10px}
+ .hero-copy{font-size:14px;line-height:1.75}
+ .hero-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .meta-item b{font-size:16px}
+ .meta-item span{font-size:8px;line-height:1.4}
+ .section{padding:50px 0}
+ .section-head{margin-bottom:22px}
+ .section-intro{font-size:13px}
+ .course-card{min-height:0;padding:19px}
+ .course-card h3{font-size:16px}
+ .gallery-category{padding:18px}
+ .category-description{min-height:0}
+ .community-upload{padding:18px}
+ .upload-fields{grid-template-columns:1fr;gap:10px}
+ .upload-fields .btn{width:100%;min-height:48px}
+ .field input,.field select,.field textarea,
+ .ap-field input,.ap-field textarea,.searchbox input{
+   min-height:46px;font-size:16px
+ }
+ .btn,.icon-btn,.ap-btn,.ap-open-button{min-height:44px}
+ .resource-item{gap:9px;padding:12px}
+ .resource-tag{min-height:40px;display:inline-flex;align-items:center;justify-content:center;padding:8px 10px}
+ .notice-strip .notice-inner{padding:10px 0;flex-wrap:wrap;gap:8px}
+ .notice-text{flex:1 1 58%;min-width:0;white-space:normal;line-height:1.45}
+ .notice-live-controls{width:100%;display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+ .notice-live-controls select,.notice-refresh-toggle{min-height:38px}
+ .admin-details{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .footer{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+}
+@media(max-width:390px){
+ .course-grid{grid-template-columns:1fr}
+ .community-photo-grid{grid-template-columns:1fr}
+ .admin-details{grid-template-columns:1fr}
+ .hero-meta{gap:8px}
+ .hero-meta .meta-item span{letter-spacing:.08em}
+ .category-heading{flex-wrap:wrap}
+ .permission-pill{white-space:normal}
 }
 </style>
   <script src="./admin-auth.js" defer></script>
