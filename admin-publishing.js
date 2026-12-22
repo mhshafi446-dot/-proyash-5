@@ -158,13 +158,18 @@
     }
     return result;
   }
+  let publicContentRequestInFlight = false;
   async function loadPublicContent() {
+    if (publicContentRequestInFlight) return;
+    publicContentRequestInFlight = true;
     try {
       const response = await admin.publicRequest("/content");
       const result = await parseResponse(response);
       renderPublicContent(Array.isArray(result.items) ? result.items : []);
     } catch (error) {
       console.warn("Admin-published content could not be loaded:", error);
+    } finally {
+      publicContentRequestInFlight = false;
     }
   }
   let lastPublicContentSignature = null;
