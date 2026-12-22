@@ -1,72 +1,99 @@
-# PROYAHH-5 administrator authentication setup
+# PROYASH-5 administrator publishing setup
 
-This adds a real password check through a Cloudflare Worker. The public GitHub Pages site never contains the admin password. The password is added as a GitHub Actions repository secret; the workflow sends it to Cloudflare as a Worker runtime secret during deployment.
+This repository now includes a Cloudflare Worker for administrator sign-in and protected publishing. The public GitHub Pages website never receives the admin password or the Supabase secret key.
 
-## Files added
+## What the administrator can publish
 
-- `admin-auth.js`: connects the existing administrator login dialog to the authentication API.
-- `cloudflare/worker.js`: verifies the administrator and issues a signed four-hour session token.
-- `cloudflare/wrangler.toml`: Worker configuration and a per-IP login rate limiter.
-- `.github/workflows/deploy-admin-auth.yml`: manually deploys the Worker and uploads secrets without printing their values.
+After setup is complete, sign in to the website using username **ahrafi123**. The publishing dashboard opens automatically.
 
-## 1. Create a Cloudflare account
+- **Photo:** upload JPG, PNG, WEBP, GIF or AVIF (maximum 6 MB). It appears in Admin-curated photos.
+- **Video:** paste a YouTube video URL, add a title and optional description. The website embeds the video. The video file remains hosted by YouTube.
+- **Notice:** add a title and notice text. It appears on the public Notice board.
+- **Delete:** remove a published item from the dashboard. The public page refreshes its content after publishing or deleting.
 
-Create or sign in to a Cloudflare account. Find your Account ID on the account overview page.
+Community Photos and public Study Notes remain separate from the administrator-curated collection.
 
-Create an API token using the **Edit Cloudflare Workers** template. Use the token only for this repository's deployment workflow. Do not paste it into a source file.
+## 1. Prepare the Supabase database
 
-## 2. Add four GitHub Actions repository secrets
+1. Open the existing Supabase project: https://supabase.com/dashboard/project/qajohtuqmhusbthrxexy
+2. Open **SQL Editor → New query**.
+3. Open **supabase/setup-admin-content.sql** in this repository, copy the whole file, paste it into the SQL Editor and click **Run**.
+4. Confirm that the **admin_content** table and **admin-media** Storage bucket have been created.
 
-Open the repository:
+The admin-media bucket is public for viewing. Anonymous visitors have read-only access. Publishing and deleting are performed by the Worker using its server-side secret key.
 
-`https://github.com/mhshafi446-dot/-proyash-5`
+## 2. Create the Cloudflare deployment token
 
-Go to **Settings → Secrets and variables → Actions → New repository secret**. Add these exact names:
+1. Sign in to Cloudflare and open **Manage Account → Account API tokens**.
+2. Choose **Create Token**.
+3. Select the **Edit Cloudflare Workers** template.
+4. Limit Account Resources to the Cloudflare account you will use for this site.
+5. Create the token and copy it once.
+6. Find the Account ID in the Cloudflare account overview.
 
-| Secret name | Value |
+Do not use the Global API Key. Do not put the token into index.html, admin-auth.js, or any other source file.
+
+## 3. Copy the Supabase server key
+
+1. Open the Supabase project and go to **Project Settings → API Keys**.
+2. Copy the **secret key** beginning with **sb_secret_**. Do not copy the publishable key for this step.
+3. This secret key gives elevated server-side access. It must stay in Cloudflare Worker secrets and must never be placed in the browser or committed to GitHub.
+
+The current website already uses its public publishable key for visitor-facing Community Photos and Study Notes. That public key is not the key requested here.
+
+## 4. Add five GitHub Actions repository secrets
+
+Open this repository:
+
+https://github.com/mhshafi446-dot/-proyash-5/settings/secrets/actions
+
+Choose **New repository secret** and add these exact names:
+
+| Secret name | What to put there |
 | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | The Cloudflare API token you just created. |
-| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare Account ID. |
-| `ADMIN_PASSWORD` | Your own strong, unique password. Use at least 20 characters. |
-| `AUTH_SIGNING_SECRET` | A separate random signing key, at least 32 characters. Generate one locally with `openssl rand -hex 32`. |
+| CLOUDFLARE_API_TOKEN | The scoped Cloudflare API token created in Step 2. |
+| CLOUDFLARE_ACCOUNT_ID | The Cloudflare Account ID from Step 2. |
+| ADMIN_PASSWORD | Your own strong, unique password. Use at least 20 characters. |
+| AUTH_SIGNING_SECRET | A separate random signing key. On Linux, generate it with: openssl rand -hex 32 |
+| SUPABASE_SECRET_KEY | The Supabase secret key beginning with sb_secret_ from Step 3. |
 
-Never put either secret value in `index.html`, `admin-auth.js`, a README, an issue, or a commit. GitHub encrypts repository secrets and makes them available to workflows only when explicitly referenced. The workflow uploads the two authentication secrets to Cloudflare; Cloudflare then exposes them only to the Worker at runtime.
+GitHub encrypts these repository secrets. The workflow sends the authentication password, signing secret and Supabase secret to Cloudflare as Worker secrets without printing their values.
 
-## 3. Deploy the authentication Worker
+Never paste any secret into a chat, public issue, source file or commit.
 
-After all four secrets are saved:
+## 5. Deploy the Cloudflare Worker
+
+After all five secrets are saved:
 
 1. Open the repository's **Actions** tab.
-2. Select **Deploy PROYAHH-5 Admin Authentication**.
-3. Click **Run workflow**, keep branch `main`, and run it.
-4. Open the completed run and find the `workers.dev` URL printed by the deployment step. It will look like `https://proyash5-admin-auth.<your-account-subdomain>.workers.dev`.
+2. Select **Deploy PROYASH-5 Admin Authentication**.
+3. Click **Run workflow**, keep branch **main**, and run it.
+4. Open the completed run and find the **workers.dev** URL printed by the deployment step. It should look like https://proyash5-admin-auth.your-account-subdomain.workers.dev.
 
-The workflow is manual by design, so adding the files will not trigger a failed deployment before your secrets are configured.
+The deployment workflow is manual by design. It will fail until all five secrets have been added.
 
-## 4. Connect the website to the Worker
+## 6. Connect the website to the Worker
 
-Open `admin-auth.js` in GitHub and replace:
+1. Open **admin-auth.js** in GitHub.
+2. Find the **AUTH_API_URL** line.
+3. Replace the placeholder https://REPLACE-WITH-YOUR-WORKER-URL with the exact workers.dev URL from Step 5. Do not add a trailing slash.
+4. Commit the change to **main**. GitHub Pages will publish the updated website automatically.
 
-```js
-const AUTH_API_URL = "https://REPLACE-WITH-YOUR-WORKER-URL";
-```
+## 7. Test the publishing dashboard
 
-with your exact `workers.dev` URL, without a trailing slash. Commit the change.
+1. Open https://mhshafi446-dot.github.io/-proyash-5/.
+2. Open **Admin Login** and sign in as **ahrafi123** with the password stored in the ADMIN_PASSWORD secret.
+3. The Publishing dashboard should open.
+4. Publish a test photo, a YouTube video link and a test notice.
+5. Open the website in a private/incognito window or another browser and confirm that all three items are visible to visitors.
+6. Return to the dashboard and delete the test items.
 
-The `index.html` file loads `admin-auth.js` automatically. GitHub Pages will redeploy the site after the commit.
+The admin session lasts four hours in the current browser tab and is not stored in localStorage.
 
-## 5. Test
+## Important security notes
 
-1. Open `https://mhshafi446-dot.github.io/-proyash-5/`.
-2. Open the Administrator login dialog.
-3. Sign in with username `ahrafi123` and the password you saved as `ADMIN_PASSWORD`.
-4. Confirm that the dialog reports successful authentication.
-5. Try a wrong password; it must be rejected.
-
-The session token stays in page memory (not localStorage) and expires after four hours. Reloading the page signs you out, so you must log in again.
-
-## Important scope
-
-This enables secure administrator sign-in only. The current site still needs protected server-side endpoints and shared storage before an administrator can publish notices, videos, curated photos, or community uploads for all visitors. Do not treat hiding a button or section in browser JavaScript as access control; every future write endpoint must verify the signed session on the server.
-
-The Worker includes an approximate rate limit of five login attempts per minute per IP address, applied separately within Cloudflare locations. Cloudflare documents that its built-in rate limiter is approximate rather than a strict global counter.
+- Never put SUPABASE_SECRET_KEY, ADMIN_PASSWORD, AUTH_SIGNING_SECRET or CLOUDFLARE_API_TOKEN in browser code or GitHub source files.
+- The Supabase secret key bypasses Row Level Security. Treat it as a master key and keep it only in Worker secrets.
+- The publishable Supabase key may be visible in the website; database and Storage access must still be limited by RLS policies.
+- The Cloudflare API token is only for deploying the Worker. The website does not need a Cloudflare API key.
+- This setup uses YouTube links for videos. Direct video-file uploads are intentionally not enabled in this version.
