@@ -38,7 +38,14 @@
     ".ap-photo-grid .community-photo-card{min-width:0}",
     ".ap-video-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#0b1832;display:block}",
     ".ap-empty{padding:24px;text-align:center;border:1px dashed #bfc7d3;border-radius:12px;color:#6e7989;font-size:12px;line-height:1.6}",
-    "@media(max-width:680px){.ap-grid{grid-template-columns:1fr}.ap-head{flex-direction:column}.ap-actions{width:100%;justify-content:flex-start}.ap-list-item{align-items:flex-start}.ap-photo-grid{grid-template-columns:1fr}}"
+    "@media(max-width:680px){.ap-grid{grid-template-columns:1fr}.ap-head{flex-direction:column}.ap-actions{width:100%;justify-content:flex-start}.ap-list-item{align-items:flex-start}.ap-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}",
+    ":root{--paper:#f7f7f3;--navy:#102744;--navy2:#17385f;--blue:#315f9d;--gold:#d9b86d;--gold2:#f3e6c5;--line:#e5e7eb;--muted:#68768b;--shadow:0 16px 44px rgba(15,35,64,.10)}",
+    "body{-webkit-tap-highlight-color:transparent}",
+    "button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #d9b86d;outline-offset:3px}",
+    ".ap-retention-note{margin:11px 0;padding:11px 12px;border:1px solid #e8dfc8;border-radius:11px;background:#fbf7eb;color:#68572f;font-size:10px;line-height:1.6}",
+    ".mobile-dock{display:none}",
+    "@media(max-width:760px){body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}.mobile-dock{position:fixed;z-index:1050;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:7px;background:rgba(15,35,62,.96);border:1px solid rgba(255,255,255,.13);border-radius:19px;box-shadow:0 12px 34px rgba(4,14,31,.28);backdrop-filter:blur(16px)}.mobile-dock a{display:flex;min-width:0;min-height:52px;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;color:#d8e1ed;font-size:9px;font-weight:750;letter-spacing:.01em}.mobile-dock .dock-icon{font-size:18px;line-height:1}.mobile-dock a[aria-current=page]{background:#e5c77d;color:#172840}.ap-open-button{right:14px;bottom:calc(82px + env(safe-area-inset-bottom));min-height:44px}.ap-panel{max-height:calc(100dvh - 18px);padding:16px;border-radius:18px}.ap-grid{grid-template-columns:1fr}.ap-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ap-btn,.ap-delete{min-height:44px}.ap-field input,.ap-field textarea{font-size:16px}.section{scroll-margin-top:84px}.course-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.course-card{padding:16px;min-height:185px;border-radius:16px}.course-card h3{font-size:14px;line-height:1.35}.course-card p{font-size:11px}.gallery-category-grid{grid-template-columns:1fr;gap:12px}.gallery-category{padding:17px}.community-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.community-photo-card img{height:auto;aspect-ratio:1.05;object-fit:cover}#notes .resource-tools{flex-direction:column;align-items:stretch}#notes .resource-tools>*{width:100%}#notes .resource-item{gap:9px;padding:11px}#notes .resource-tag{font-size:8px}#videos .media-grid{grid-template-columns:1fr}.hero-grid{padding-top:44px;padding-bottom:42px}.hero h1{font-size:clamp(38px,11vw,54px)}.logo-stage{min-height:265px}.logo-orbit{width:min(260px,82vw)}.logo-card{width:min(210px,68vw)}.section{padding:52px 0}.ap-retention-note{font-size:11px}}",
+    "@media(max-width:390px){.course-grid{grid-template-columns:1fr}.community-photo-grid{gap:7px}.gallery-category{padding:14px}.mobile-dock{left:6px;right:6px;gap:2px;padding:6px}.mobile-dock a{font-size:8px}}"
   ].join("");
   document.head.append(style);
 
@@ -75,7 +82,7 @@
           '<div class="ap-field"><label for="ap-notice-description">Notice details</label><textarea id="ap-notice-description" name="description" maxlength="5000" required></textarea></div>' +
           '<button class="ap-btn" type="submit">Publish notice</button>' +
         '</form>' +
-        '<section class="ap-card"><h3>Published content</h3><p class="ap-muted">Remove an item from the public website here.</p><div class="ap-list" id="ap-content-list"><div class="ap-empty">Loading published content…</div></div></section>' +
+        '<section class="ap-card"><h3>Published content</h3><p class="ap-muted">Remove an item from the public website here.</p><div class="ap-retention-note">15-day auto-delete: public Study Notes, administrator-published videos and official notices. Community Photos, Admin-curated photos and permanent course materials are kept.</div><div class="ap-list" id="ap-content-list"><div class="ap-empty">Loading published content…</div></div></section>' +
       '</div>' +
       '<p class="ap-status" id="ap-status" role="status" aria-live="polite"></p>' +
     '</section>';
@@ -87,6 +94,36 @@
   openButton.textContent = "Admin publishing";
   openButton.hidden = true;
   document.body.append(openButton);
+
+  // A compact bottom navigation makes the most-used sections reachable on phones.
+  const mobileDock = document.createElement("nav");
+  mobileDock.className = "mobile-dock";
+  mobileDock.setAttribute("aria-label", "Quick navigation");
+  const dockItems = [
+    { href: "#courses", icon: "▦", label: "Courses" },
+    { href: "#notes", icon: "▤", label: "Study Notes" },
+    { href: "#gallery", icon: "▧", label: "Photos" },
+    { href: "#notices", icon: "✦", label: "Notices" }
+  ];
+  dockItems.forEach((item, index) => {
+    const link = document.createElement("a");
+    link.href = item.href;
+    if (index === 0) link.setAttribute("aria-current", "page");
+    const glyph = document.createElement("span");
+    glyph.className = "dock-icon";
+    glyph.setAttribute("aria-hidden", "true");
+    glyph.textContent = item.icon;
+    const label = document.createElement("span");
+    label.textContent = item.label;
+    link.append(glyph, label);
+    link.addEventListener("click", () => {
+      mobileDock.querySelectorAll("a").forEach((entry) => entry.removeAttribute("aria-current"));
+      link.setAttribute("aria-current", "page");
+      document.getElementById("navlinks")?.classList.remove("open");
+    });
+    mobileDock.append(link);
+  });
+  document.body.append(mobileDock);
 
   function notify(message, isError = false) {
     const status = document.getElementById("ap-status");
