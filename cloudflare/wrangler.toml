@@ -10,3 +10,6 @@ namespace_id = "2026122201"
 [ratelimits.simple]
 limit = 5
 period = 60
+
+[vars]
+SUPABASE_URL = "https://qajohtuqmhusbthrxexy.supabase.co"
