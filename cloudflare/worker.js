@@ -182,7 +182,7 @@ async function createAdminContent(request, env) {
         method: "POST",
         headers: {
           "Content-Type": file.type,
-          "Cache-Control": "public, max-age=31536000",
+          "Cache-Control": "public, max-age=300",
           "x-upsert": "false"
         },
         body: await file.arrayBuffer()
@@ -268,6 +268,90 @@ async function deleteAdminContent(url, env) {
     if (!storageDelete.ok) console.warn("The content row was deleted, but its photo object could not be removed.");
   }
   return jsonResponse({ ok: true });
+}
+
+
+const CONTENT_RETENTION_MS = 15 * 24 * 60 * 60 * 1000;
+const CLEANUP_BATCH_SIZE = 500;
+
+async function findExpiredRows(env, table, cutoff) {
+  const query = new URLSearchParams({
+    select: "id,storage_path",
+    created_at: "lt." + cutoff,
+    order: "created_at.asc",
+    limit: String(CLEANUP_BATCH_SIZE)
+  });
+  const response = await supabaseRequest(env, "/rest/v1/" + table + "?" + query.toString(), {
+    method: "GET"
+  });
+  const rows = await safeResponseJson(response);
+  if (!response.ok || !Array.isArray(rows)) {
+    throw new Error("Could not find expired rows in " + table + ".");
+  }
+  return rows;
+}
+
+async function removeExpiredFiles(env, bucket, rows) {
+  const paths = rows.map((row) => row.storage_path).filter(Boolean);
+  if (!paths.length) return true;
+  const response = await supabaseRequest(env, "/storage/v1/object/" + bucket, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prefixes: paths })
+  });
+  if (!response.ok) {
+    const details = await response.text();
+    console.error("Expired-file cleanup failed for bucket " + bucket + ":", details.slice(0, 500));
+    return false;
+  }
+  return true;
+}
+
+async function deleteRowsById(env, table, rows) {
+  if (!rows.length) return 0;
+  const filter = "in.(" + rows.map((row) => row.id).join(",") + ")";
+  const response = await supabaseRequest(
+    env,
+    "/rest/v1/" + table + "?id=" + encodeURIComponent(filter),
+    { method: "DELETE", headers: { "Prefer": "return=minimal" } }
+  );
+  if (!response.ok) {
+    const details = await response.text();
+    console.error("Expired-row cleanup failed for table " + table + ":", details.slice(0, 500));
+    return 0;
+  }
+  return rows.length;
+}
+
+async function cleanupExpiredContent(env) {
+  if (!supabaseBase(env) || !env.SUPABASE_SECRET_KEY) {
+    throw new Error("Supabase server credentials are not configured for scheduled cleanup.");
+  }
+  const cutoff = new Date(Date.now() - CONTENT_RETENTION_MS).toISOString();
+  const summary = { cutoff, adminContent: 0, communityPhotos: 0 };
+
+  // Administrator photos, YouTube entries and notices all expire after 15 days.
+  const adminRows = await findExpiredRows(env, "admin_content", cutoff);
+  const adminFilesOk = await removeExpiredFiles(
+    env,
+    "admin-media",
+    adminRows.filter((row) => row.storage_path)
+  );
+  const adminRowsToDelete = adminFilesOk
+    ? adminRows
+    : adminRows.filter((row) => !row.storage_path);
+  summary.adminContent = await deleteRowsById(env, "admin_content", adminRowsToDelete);
+
+  // Community gallery photos are also removed from Storage, not just hidden in the gallery.
+  const communityRows = await findExpiredRows(env, "community_photos", cutoff);
+  const communityFilesOk = await removeExpiredFiles(env, "community-photos", communityRows);
+  if (communityFilesOk) {
+    summary.communityPhotos = await deleteRowsById(env, "community_photos", communityRows);
+  }
+
+  // Study Notes/PDFs are intentionally retained; this 15-day rule is for photos,
+  // administrator video links and notices, not the study library.
+  return summary;
 }
 
 export default {
@@ -372,5 +456,16 @@ export default {
     }
 
     return jsonResponse({ ok: false, error: "Not found." }, 404);
+  },
+
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil((async () => {
+      try {
+        const summary = await cleanupExpiredContent(env);
+        console.log("PROYASH-5 15-day cleanup completed:", JSON.stringify(summary));
+      } catch (error) {
+        console.error("PROYASH-5 scheduled cleanup failed:", error);
+      }
+    })());
   }
 };
