@@ -101,7 +101,7 @@
 <div class="field"><label for="note-course">Course code</label><select id="note-course"><option value="BSW 101">BSW 101</option><option value="BSW 102">BSW 102</option><option value="BSW 103">BSW 103</option><option value="BSW 104">BSW 104</option><option value="BSW 105">BSW 105</option><option value="BSW 106">BSW 106</option><option value="BSW 107">BSW 107</option><option value="BSW 108">BSW 108</option></select></div>
 <div class="field"><label for="note-file">Attach PDF or photo</label><input accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.avif,application/pdf,image/jpeg,image/png,image/webp,image/gif,image/avif" id="note-file" required="" type="file"/></div>
 <button class="btn btn-dark" style="width:100%" type="submit">Publish to public library <span>↗</span></button>
-<div class="upload-note">Accepted formats: PDF, JPG, JPEG, PNG, WEBP, GIF and AVIF. Everyone can view published notes. This standalone preview stores additions only in this browser; public sharing requires the live backend.</div>
+<div class="upload-note">Accepted formats: PDF, JPG, JPEG, PNG, WEBP, GIF and AVIF. Everyone can view published notes. Files are saved to shared cloud storage and remain available to all visitors.</div>
 </form>
 <div class="paper-card resources-panel"><div class="resource-tools"><div class="searchbox"><span>⌕</span><input aria-label="Search study notes" id="note-search" placeholder="Search study notes…"/></div><span class="public-chip">Public</span></div>
 <div class="resource-list" id="resource-list"><div class="resource-empty" id="initial-resource-empty">No study notes have been shared yet. Be the first to contribute.</div></div><div class="resource-empty" hidden="" id="no-results">No matching notes found.</div>
@@ -219,15 +219,122 @@ async function loadCommunityPhotos(){
 const allowedNoteExt=new Set(['pdf','jpg','jpeg','png','webp','gif','avif']);
 const allowedImageExt=new Set(['jpg','jpeg','png','webp','gif','avif']);
 const fileExt=file=>(file.name.split('.').pop()||'FILE').toLowerCase();
-$('#note-form')?.addEventListener('submit',e=>{
- e.preventDefault();const title=$('#note-title').value.trim();const course=$('#note-course').value;const file=$('#note-file').files[0];
- if(!title||!file)return;const ext=fileExt(file);if(!allowedNoteExt.has(ext)){toast('Please upload a PDF or a supported image: JPG, PNG, WEBP, GIF or AVIF.');return;}
- if(file.size>15*1024*1024){toast('Please choose a file under 15 MB for this demo.');return;}
- const item=document.createElement('div');item.className='resource-item';const ico=document.createElement('div');ico.className='file-icon';ico.textContent=ext==='pdf'?'PDF':ext.toUpperCase();
- const info=document.createElement('div');info.className='resource-info';const strong=document.createElement('strong');strong.textContent=title;const span=document.createElement('span');span.textContent=course+' · '+ext.toUpperCase()+' · Community contribution';info.append(strong,span);
- const tag=document.createElement('a');tag.className='resource-tag';tag.textContent='Preview / download';tag.href=URL.createObjectURL(file);tag.download=file.name;tag.target='_blank';tag.rel='noopener';item.append(ico,info,tag);
- $('#resource-list').prepend(item);$('#initial-resource-empty')?.remove();$('#no-results').hidden=true;$('#note-form').reset();toast('Note added to this browser preview. Live public sharing requires the backend.');
+function formatStudyFileSize(bytes){
+ if(!Number.isFinite(Number(bytes))||Number(bytes)<=0)return '';
+ const value=Number(bytes);
+ return value<1024*1024?Math.round(value/1024)+' KB':(value/(1024*1024)).toFixed(1)+' MB';
+}
+function renderStudyNote(note,prepend=false){
+ const grid=$('#resource-list');
+ if(!grid||!supabaseClient)return;
+ $('#initial-resource-empty')?.remove();
+ const ext=(note.file_name||'FILE').split('.').pop().toUpperCase();
+ const item=document.createElement('div');
+ item.className='resource-item';
+ const ico=document.createElement('div');
+ ico.className='file-icon';
+ ico.textContent=ext==='PDF'?'PDF':(ext||'FILE').slice(0,4);
+ const info=document.createElement('div');
+ info.className='resource-info';
+ const strong=document.createElement('strong');
+ strong.textContent=note.title||'Study resource';
+ const span=document.createElement('span');
+ const size=formatStudyFileSize(note.file_size);
+ span.textContent=[note.course_code||'Study material',ext,size,'Community contribution'].filter(Boolean).join(' · ');
+ info.append(strong,span);
+ const link=document.createElement('a');
+ link.className='resource-tag';
+ link.textContent=note.mime_type==='application/pdf'?'Open PDF':'View file';
+ link.href=supabaseClient.storage.from('study-notes').getPublicUrl(note.storage_path).data.publicUrl;
+ link.target='_blank';
+ link.rel='noopener noreferrer';
+ link.title=note.file_name||'Open study resource';
+ item.append(ico,info,link);
+ if(prepend)grid.prepend(item);else grid.append(item);
+}
+async function loadStudyNotes(){
+ const grid=$('#resource-list');
+ if(!grid)return;
+ if(!supabaseClient){
+  const empty=$('#initial-resource-empty');
+  if(empty)empty.textContent='The study library could not connect. Please refresh the page.';
+  return;
+ }
+ const {data,error}=await supabaseClient.from('study_notes')
+  .select('id,title,course_code,storage_path,file_name,mime_type,file_size,created_at')
+  .order('created_at',{ascending:false}).limit(200);
+ if(error){
+  console.error('Study notes could not be loaded:',error);
+  const empty=$('#initial-resource-empty');
+  if(empty)empty.textContent='Study library setup is incomplete. The administrator must run supabase/setup-study-notes.sql in Supabase SQL Editor.';
+  return;
+ }
+ if(Array.isArray(data)&&data.length){
+  data.forEach(note=>renderStudyNote(note,false));
+ }else{
+  const empty=$('#initial-resource-empty');
+  if(empty)empty.textContent='No study notes have been shared yet. Be the first to contribute.';
+ }
+}
+$('#note-form')?.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=e.currentTarget;
+ const title=$('#note-title')?.value.trim();
+ const course=$('#note-course')?.value;
+ const file=$('#note-file')?.files?.[0];
+ if(!title||!course||!file)return;
+ const ext=fileExt(file);
+ if(!allowedNoteExt.has(ext)){
+  toast('Please upload a PDF or a supported image: JPG, PNG, WEBP, GIF or AVIF.');
+  return;
+ }
+ if(file.size>15*1024*1024){
+  toast('Please choose a file no larger than 15 MB.');
+  return;
+ }
+ if(!supabaseClient){
+  toast('The study library service is unavailable. Refresh and try again.');
+  return;
+ }
+ const mimeByExt={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',avif:'image/avif'};
+ const contentType=file.type||mimeByExt[ext];
+ if(contentType!==mimeByExt[ext]){
+  toast('The selected file extension and file type do not match.');
+  return;
+ }
+ const button=form.querySelector('button[type="submit"]');
+ const originalButtonText=button?.textContent||'Publish to public library';
+ if(button){button.disabled=true;button.textContent='Uploading…';}
+ let storagePath=null;
+ try{
+  const uniqueName=window.crypto?.randomUUID?.()||(`${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  storagePath='community/'+uniqueName+'.'+ext;
+  const {error:uploadError}=await supabaseClient.storage.from('study-notes').upload(storagePath,file,{
+   cacheControl:'3600',upsert:false,contentType
+  });
+  if(uploadError)throw uploadError;
+  const {data,error:insertError}=await supabaseClient.from('study_notes').insert({
+   title,course_code:course,storage_path:storagePath,file_name:file.name.slice(0,255),
+   mime_type:contentType,file_size:file.size
+  }).select('id,title,course_code,storage_path,file_name,mime_type,file_size,created_at').single();
+  if(insertError)throw insertError;
+  renderStudyNote(data,true);
+  form.reset();
+  $('#no-results').hidden=true;
+  toast('Study note published and saved for everyone.');
+ }catch(error){
+  console.error('Study note upload failed:',error);
+  if(storagePath){
+   const {error:cleanupError}=await supabaseClient.storage.from('study-notes').remove([storagePath]);
+   if(cleanupError)console.warn('Could not clean up the incomplete study-note upload:',cleanupError);
+  }
+  const message=error?.message||'Please try again.';
+  toast('Study note upload failed: '+message);
+ }finally{
+  if(button){button.disabled=false;button.textContent=originalButtonText;}
+ }
 });
+loadStudyNotes();
 $('#note-search')?.addEventListener('input',e=>{const q=e.target.value.toLowerCase();let visible=0;document.querySelectorAll('#resource-list .resource-item').forEach(el=>{const show=el.textContent.toLowerCase().includes(q);el.style.display=show?'flex':'none';if(show)visible++;});const no=$('#no-results');if(no)no.hidden=visible!==0;});
 $('#photo-form')?.addEventListener('submit', async e=>{
  e.preventDefault();
