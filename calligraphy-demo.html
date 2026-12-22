@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1832">
+  <title>Calligraphy Preview | PROYASH-5</title>
+  <meta name="description" content="A separate typography preview for PROYASH-5. The live homepage is unchanged.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=DM+Sans:wght@400;500;600;700;800&family=Great+Vibes&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0b1832;
+      --navy-soft: #14294b;
+      --gold: #d7b15a;
+      --gold-light: #f3dfaa;
+      --paper: #f6f5f0;
+      --ink: #17243a;
+      --muted: #687487;
+      --line: #e6e3db;
+      --white: #fff;
+      --shadow: 0 18px 55px rgba(11, 24, 50, .11);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "DM Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+      line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .shell { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      background: #071226;
+      color: #d2d9e4;
+      border-bottom: 1px solid rgba(243, 223, 170, .16);
+    }
+    .topbar-inner {
+      min-height: 42px; display: flex; align-items: center;
+      justify-content: space-between; gap: 14px;
+      font-size: 10px; letter-spacing: .13em; text-transform: uppercase;
+    }
+    .topbar strong { color: var(--gold-light); font-weight: 700; }
+    .back-link { color: #fff; opacity: .85; letter-spacing: .04em; text-transform: none; }
+    .back-link:hover { color: var(--gold-light); }
+    header {
+      background: rgba(255,255,255,.92);
+      border-bottom: 1px solid rgba(11,24,50,.08);
+    }
+    .nav {
+      min-height: 74px; display: flex; align-items: center;
+      justify-content: space-between; gap: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1.5px solid var(--gold); background: var(--navy);
+      display: grid; place-items: center; color: var(--gold-light);
+      font-size: 12px; font-weight: 800; letter-spacing: .05em;
+      box-shadow: 0 5px 14px rgba(11,24,50,.14);
+    }
+    .brand-name { font-size: 14px; line-height: 1.1; font-weight: 800; letter-spacing: .1em; color: var(--navy); }
+    .brand-sub { margin-top: 4px; color: #7c8490; font-size: 8px; letter-spacing: .16em; text-transform: uppercase; }
+    .preview-tag {
+      padding: 8px 12px; border: 1px solid #eadfbe; border-radius: 999px;
+      color: #80652e; background: #fbf7ec; font-size: 9px;
+      letter-spacing: .1em; font-weight: 800; text-transform: uppercase;
+    }
+    .hero {
+      background:
+        radial-gradient(circle at 78% 16%, rgba(215,177,90,.15), transparent 25%),
+        radial-gradient(circle at 8% 100%, rgba(50,91,145,.25), transparent 35%),
+        var(--navy);
+      color: var(--white); overflow: hidden; position: relative;
+    }
+    .hero:before, .hero:after {
+      content: ""; position: absolute; border: 1px solid rgba(243,223,170,.24);
+      border-radius: 50%; pointer-events: none;
+    }
+    .hero:before { width: 510px; height: 510px; right: -190px; top: -280px; box-shadow: 0 0 0 22px rgba(255,255,255,.025), 0 0 0 55px rgba(255,255,255,.02); }
+    .hero:after { width: 260px; height: 260px; left: -190px; bottom: -190px; }
+    .hero-inner {
+      min-height: 410px; padding: 74px 0 78px; position: relative; z-index: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+    }
+    .eyebrow { color: var(--gold-light); font-size: 10px; letter-spacing: .23em; font-weight: 800; text-transform: uppercase; }
+    .hero h1 {
+      max-width: 790px; margin: 19px 0 4px; font-size: clamp(34px, 6vw, 57px);
+      line-height: 1.08; letter-spacing: -.045em; font-weight: 800;
+    }
+    .script-preview {
+      min-height: 105px; margin: 8px 0 5px; color: var(--gold-light);
+      font-family: "Allura", cursive; font-size: clamp(52px, 9vw, 83px);
+      font-weight: 400; line-height: 1.25; text-shadow: 0 7px 24px rgba(0,0,0,.23);
+      transition: opacity .18s ease;
+    }
+    .hero-copy { max-width: 590px; color: #c5cfdd; margin: 7px 0 0; font-size: 13px; line-height: 1.85; }
+    .ornament { display: flex; align-items: center; gap: 12px; margin-top: 26px; color: var(--gold); font-size: 11px; letter-spacing: .28em; }
+    .ornament:before, .ornament:after { content: ""; width: 47px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+    .ornament:after { transform: rotate(180deg); }
+    .section { padding: 66px 0 76px; }
+    .section-head { text-align: center; margin: 0 auto 29px; }
+    .kicker { color: #8b7138; font-size: 9px; letter-spacing: .2em; font-weight: 800; text-transform: uppercase; }
+    h2 { margin: 8px 0 8px; color: var(--navy); font-size: clamp(25px, 4vw, 34px); letter-spacing: -.04em; }
+    .section-head p { max-width: 570px; margin: 0 auto; color: var(--muted); font-size: 12px; }
+    .style-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .style-card {
+      background: var(--white); border: 1px solid var(--line); border-radius: 19px;
+      padding: 22px 19px 18px; box-shadow: 0 7px 25px rgba(11,24,50,.035);
+      display: flex; flex-direction: column; min-width: 0;
+    }
+    .style-card.active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(215,177,90,.17), var(--shadow); }
+    .style-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .style-index { color: #8a94a3; font-size: 9px; font-weight: 800; letter-spacing: .15em; }
+    .style-name { color: var(--navy); font-size: 14px; font-weight: 800; }
+    .recommended {
+      color: #80652e; background: #fbf5e7; border-radius: 999px;
+      padding: 5px 8px; font-size: 8px; letter-spacing: .08em;
+      font-weight: 800; text-transform: uppercase;
+    }
+    .sample {
+      min-height: 125px; display: grid; place-items: center;
+      padding: 12px 4px 5px; color: var(--navy); text-align: center;
+      font-size: clamp(34px, 4vw, 47px); line-height: 1.25;
+    }
+    .sample.allura { font-family: "Allura", cursive; }
+    .sample.great-vibes { font-family: "Great Vibes", cursive; font-size: clamp(39px, 4.7vw, 54px); }
+    .sample.pinyon { font-family: "Pinyon Script", cursive; font-size: clamp(37px, 4.5vw, 53px); }
+    .style-description { min-height: 42px; color: var(--muted); font-size: 10px; line-height: 1.7; text-align: center; }
+    .choose {
+      margin-top: 14px; width: 100%; min-height: 42px; border: 1px solid #dce0e6;
+      border-radius: 11px; color: var(--navy); background: #fff;
+      font-size: 10px; font-weight: 800; cursor: pointer; transition: .2s;
+    }
+    .choose:hover { border-color: var(--gold); background: #fcf8ef; }
+    .style-card.active .choose { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .note {
+      margin: 24px auto 0; max-width: 720px; padding: 14px 17px;
+      border: 1px solid #e9dfc6; border-radius: 13px; background: #fbf8ef;
+      text-align: center; color: #6c6048; font-size: 10px; line-height: 1.75;
+    }
+    .bottom {
+      background: #081329; color: #aebbd0; padding: 20px 0;
+      font-size: 9px; letter-spacing: .04em;
+    }
+    .bottom-inner { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+    .bottom strong { color: var(--gold-light); }
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 28px, 560px); }
+      .topbar-inner { min-height: 39px; font-size: 8px; letter-spacing: .08em; }
+      .nav { min-height: 65px; }
+      .preview-tag { font-size: 7px; padding: 7px 9px; letter-spacing: .06em; }
+      .hero-inner { min-height: 370px; padding: 62px 0 59px; }
+      .hero h1 { max-width: 500px; }
+      .script-preview { min-height: 85px; }
+      .section { padding: 51px 0 60px; }
+      .style-grid { grid-template-columns: 1fr; gap: 12px; }
+      .style-card { padding: 18px 17px 15px; }
+      .sample { min-height: 104px; font-size: 49px; }
+      .sample.great-vibes { font-size: 57px; }
+      .sample.pinyon { font-size: 53px; }
+      .style-description { min-height: 0; }
+      .bottom-inner { flex-direction: column; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *:before, *:after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="shell topbar-inner">
+      <span><strong>PROYASH-5</strong> · typography exploration</span>
+      <a class="back-link" href="./">← Back to website</a>
+    </div>
+  </div>
+  <header>
+    <div class="shell nav">
+      <a class="brand" href="./" aria-label="PROYASH-5 homepage">
+        <span class="brand-mark">P5</span>
+        <span><span class="brand-name">PROYASH-5</span><span class="brand-sub">Social Work Learning Community</span></span>
+      </a>
+      <span class="preview-tag">Independent demo · Homepage unchanged</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="shell hero-inner">
+        <div class="eyebrow">A learning community with purpose</div>
+        <h1>Knowledge grows when we share it.</h1>
+        <div class="script-preview" id="live-script" aria-live="polite">Learning with Purpose</div>
+        <p class="hero-copy">A small touch of English calligraphy can bring warmth and character to PROYASH-5 while keeping course names, notices and study materials clear and easy to read.</p>
+        <div class="ornament" aria-hidden="true">✦</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="shell">
+        <div class="section-head">
+          <div class="kicker">Choose a lettering style</div>
+          <h2>Which expression feels right?</h2>
+          <p>Tap any style to preview it in the hero above. Each option is designed to complement the site's navy, ivory and soft-gold palette.</p>
+        </div>
+
+        <div class="style-grid" id="style-grid">
+          <article class="style-card active" data-style="allura">
+            <div class="style-top"><span class="style-index">STYLE 01</span><span class="recommended">Recommended</span></div>
+            <div class="style-name">Allura</div>
+            <div class="sample allura">Learning with Purpose</div>
+            <div class="style-description">Graceful, clean and easy to read. An elegant accent without feeling too ornate.</div>
+            <button class="choose" type="button" aria-pressed="true" data-font="allura">Preview this style</button>
+          </article>
+
+          <article class="style-card" data-style="great-vibes">
+            <div class="style-top"><span class="style-index">STYLE 02</span></div>
+            <div class="style-name">Great Vibes</div>
+            <div class="sample great-vibes">Knowledge &amp; Humanity</div>
+            <div class="style-description">More decorative and romantic, with longer flourishes and a classic invitation feel.</div>
+            <button class="choose" type="button" aria-pressed="false" data-font="great-vibes">Preview this style</button>
+          </article>
+
+          <article class="style-card" data-style="pinyon">
+            <div class="style-top"><span class="style-index">STYLE 03</span></div>
+            <div class="style-name">Pinyon Script</div>
+            <div class="sample pinyon">A Journey of Growth</div>
+            <div class="style-description">Traditional, formal lettering. Best for a short motto or a special title.</div>
+            <button class="choose" type="button" aria-pressed="false" data-font="pinyon">Preview this style</button>
+          </article>
+        </div>
+
+        <div class="note" id="selection-note" role="status">
+          Current preview: <strong>Allura</strong>. This is a separate demo page; choosing a style here does not change the live homepage.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <div class="shell bottom-inner">
+      <span><strong>PROYASH-5</strong> · Social Work Learning Community</span>
+      <span>Calligraphy demo only — the original homepage remains unchanged.</span>
+    </div>
+  </footer>
+
+  <script>
+    const preview = document.getElementById("live-script");
+    const note = document.getElementById("selection-note");
+    const cards = document.querySelectorAll(".style-card");
+    const styles = {
+      allura: { name: "Allura", phrase: "Learning with Purpose" },
+      "great-vibes": { name: "Great Vibes", phrase: "Knowledge & Humanity" },
+      pinyon: { name: "Pinyon Script", phrase: "A Journey of Growth" }
+    };
+
+    document.querySelectorAll(".choose").forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.font;
+        const selected = styles[key];
+        if (!selected) return;
+        preview.style.opacity = "0";
+        window.setTimeout(() => {
+          preview.textContent = selected.phrase;
+          preview.style.fontFamily =
+            key === "allura" ? '"Allura", cursive' :
+            key === "great-vibes" ? '"Great Vibes", cursive' :
+            '"Pinyon Script", cursive';
+          preview.style.opacity = "1";
+        }, 120);
+        cards.forEach((card) => {
+          const active = card.dataset.style === key;
+          card.classList.toggle("active", active);
+          const choice = card.querySelector(".choose");
+          choice.setAttribute("aria-pressed", String(active));
+          choice.textContent = active ? "Currently previewing" : "Preview this style";
+        });
+        note.innerHTML = "Current preview: <strong>" + selected.name +
+          "</strong>. This is a separate demo page; choosing a style here does not change the live homepage.";
+      });
+    });
+  </script>
+</body>
+</html>
